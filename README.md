@@ -1,6 +1,6 @@
 <div align="center">
 
-# 🐾 LeakHound
+# LeakHound
 
 ### Catch leaked secrets before they ship.
 
