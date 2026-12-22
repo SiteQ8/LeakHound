@@ -147,7 +147,7 @@ python -m unittest discover -s tests
 
 LeakHound is by [Ali AlEnezi](https://3li.info), a senior security architect in Kuwait who leads security architecture at one of the largest financial institutions in the country and chairs cybersecurity risk committees in the financial sector in Kuwait and the Arabian Gulf.
 
-Its information is used to update his textbook, [Cybersecurity in the Gulf](https://cyberingulf.3li.info/). When a provider changes the shape of its keys the new shape goes into the rules, and the example of secrets in the applications chapter is brought up to date with it. It adds:
+Its information is used to update his textbook, [Cybersecurity in the Gulf](https://cyberingulf.3li.info/). The rules follow the providers when they change the shape of their keys, and the example of secrets in the applications chapter follows the rules. It adds:
 
 - A secret scan before each commit and in the pipeline, with a setup the reader can copy (chapter 9, Application Security and Open Banking)
 - What leaked keys look like, and how their first letters say who issued them (chapter 9, Application Security and Open Banking)
@@ -167,7 +167,7 @@ Its information is used to update his textbook, [Cybersecurity in the Gulf](http
 
 تستخدم معلومات الأداة في تحديث كتابه [«المرجع الخليجي الشامل في الأمن السيبراني»](https://gulfcyber.3li.info/).
 
-حين يغير أحد المزودين شكل مفاتيحه يضاف الشكل الجديد إلى قواعد الأداة، ثم يعدل عليه مثال الأسرار في فصل التطبيقات.
+قواعد الأداة تتبع المزودين حين يغيرون شكل مفاتيحهم، ومثال الأسرار في فصل التطبيقات يتبع القواعد.
 
 - فحص الأسرار قبل أن يدخل التعديل إلى المستودع ثم في خط التسليم، بإعداد جاهز ينسخه القارئ (الفصل 9، أمن التطبيقات والتطوير الآمن)
 - شكل المفاتيح التي تتسرب من الشيفرة، وكيف تدل حروفها الأولى على من أصدرها (الفصل 9، أمن التطبيقات والتطوير الآمن)
