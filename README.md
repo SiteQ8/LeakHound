@@ -84,7 +84,7 @@ Add this to `.pre-commit-config.yaml`. The long number is the commit to use, so 
 ```yaml
 repos:
   - repo: https://github.com/SiteQ8/LeakHound
-    rev: a2cf043fc1de3fff0f62db27e686070337a31858
+    rev: bdd8d529f52011258bf7321fbe1b10c6fd7dbbb5
     hooks:
       - id: leakhound
 ```
