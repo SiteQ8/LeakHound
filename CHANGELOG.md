@@ -9,9 +9,9 @@ Keep a Changelog, and the project uses semantic versioning.
 
 * First public release.
 * Command line interface with `scan`, `rules`, and `version` subcommands.
-* Curated rules for private keys, AWS keys, GitHub tokens, Google, Slack,
-  Stripe, SendGrid, OpenAI, npm, JSON web tokens, credentials in urls, and
-  hardcoded secrets.
+* Rules for private keys, AWS keys, GitHub tokens, keys of Google, Slack,
+  Stripe, SendGrid, npm and language model services, JSON web tokens,
+  credentials in urls, and hardcoded secrets.
 * Shannon entropy detector for random looking strings.
 * Git history scanning that reads every unique blob once.
 * Output in text, json, and SARIF.

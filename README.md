@@ -1,58 +1,47 @@
-<div align="center">
+<!-- logo -->
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="about/logo-dark.svg">
+    <img src="about/logo.svg" height="84" alt="LeakHound">
+  </picture>
+</p>
+<!-- /logo -->
 
 # LeakHound
 
-### Catch leaked secrets before they ship.
+LeakHound looks for secrets left behind in code, in configuration files and in the history of a git repository: API keys, cloud keys, private keys and passwords. It gives the file, the line and the column of each one, and hides most of the secret in its report. It is plain Python with no dependencies, so the same command runs on a laptop, before a commit and in CI.
 
-LeakHound scans your code, config, and git history for hardcoded credentials such as API keys, cloud secrets, and private keys, then reports exactly where each one lives. It is a single, zero dependency Python tool that runs on your laptop, in your commit hooks, and in CI.
+[![Tests](https://github.com/SiteQ8/LeakHound/actions/workflows/ci.yml/badge.svg)](https://github.com/SiteQ8/LeakHound/actions/workflows/ci.yml)
+![Python 3.9 or later](https://img.shields.io/badge/python-3.9%2B-7b2d14?style=flat-square)
+[![MIT licence](https://img.shields.io/badge/licence-MIT-7b2d14?style=flat-square)](LICENSE)
 
-![License](https://img.shields.io/badge/license-MIT-3DD6C4?style=flat-square)
-![Zero dependencies](https://img.shields.io/badge/dependencies-none-F5C542?style=flat-square)
-![Python](https://img.shields.io/badge/python-3.9%2B-8B5CF6?style=flat-square)
-![CI](https://github.com/SiteQ8/LeakHound/actions/workflows/ci.yml/badge.svg)
+This is its report on the sample file that comes with it. Every secret in the file is fake.
 
-<br>
+```text
+$ leakhound scan examples/vulnerable_config.env
 
-<img src="docs/demo.gif" width="720" alt="LeakHound scanning a file and reporting leaked secrets" />
+examples/vulnerable_config.env
+  4:19  HIGH      AWS access key id  AKIA**************LE
+  5:23  CRITICAL  AWS secret access key  wJal************************Qr
+  6:14  HIGH      GitHub personal access token  ghp_************************yz
+  7:16  HIGH      Google API key  AIza************************aH
+  8:31  HIGH      Credentials in a url  S3cr********rd
+  9:15  MEDIUM    Hardcoded secret  8f3b************************4c
+  11:1  CRITICAL  Private key  ----************************--
+  12:1  LOW       High entropy string  MIIB************************Qu
 
-</div>
-
-## Why LeakHound
-
-A single leaked token can hand an attacker your cloud account, your email, or your production database. Secrets slip into commits all the time: a quick test, a copied snippet, a config file that was supposed to stay local. LeakHound is the check that catches them early, before they reach a shared branch or a public repository.
-
-It is built to be boring in the best way. There is nothing to host, no account to create, and no dependency tree to audit. You point it at a path, it reads your files, and it tells you what looks dangerous.
-
-## What it finds
-
-1. Private keys in PEM form (RSA, EC, DSA, OpenSSH, PGP).
-2. Cloud credentials, including AWS access key ids and secret access keys.
-3. GitHub tokens: classic, fine grained, OAuth, app, and refresh.
-4. Provider keys for Google, Slack, Stripe, SendGrid, OpenAI, and npm.
-5. Slack incoming webhooks and JSON web tokens.
-6. Usernames and passwords embedded in connection urls.
-7. Secret looking values assigned to sensitive variables.
-8. Long, random looking strings, caught by a Shannon entropy check.
-
-Run `leakhound rules` to see the full list with severities.
+8 finding(s) across 1 file(s): 2 critical, 4 high, 1 medium, 1 low
+```
 
 ## Install
 
-With pipx, straight from the repository:
+With pipx:
 
 ```bash
 pipx install git+https://github.com/SiteQ8/LeakHound.git
 ```
 
-Or with pip from a clone:
-
-```bash
-git clone https://github.com/SiteQ8/LeakHound.git
-cd LeakHound
-pip install .
-```
-
-You can also run it without installing anything, since it uses only the standard library:
+Or run it from a clone without installing anything:
 
 ```bash
 git clone https://github.com/SiteQ8/LeakHound.git
@@ -60,74 +49,56 @@ cd LeakHound
 python -m leakhound scan /path/to/your/project
 ```
 
-## Quick start
+## Use
 
 ```bash
-# scan the current directory
-leakhound scan .
-
-# scan a single file
-leakhound scan config/production.env
-
-# see the built in rules
-leakhound rules
-```
-
-LeakHound exits with a nonzero code when it finds anything, so it fits naturally into scripts and pipelines. Add `--exit-zero` if you want it to report without failing the build.
-
-## Usage
-
-Machine readable output for tooling:
-
-```bash
-leakhound scan . --format json
-```
-
-SARIF output, ready to upload to GitHub code scanning so findings appear in the Security tab and on pull requests:
-
-```bash
-leakhound scan . --format sarif > leakhound.sarif
-```
-
-Scan the whole git history, not just the working tree. This catches secrets that were committed once and later deleted, which stay recoverable in the history:
-
-```bash
-leakhound scan . --git-history
-```
-
-Turn off the entropy detector and use only the named rules, which is stricter and quieter:
-
-```bash
-leakhound scan . --no-entropy
-```
-
-Skip paths with a glob, as many times as you like:
-
-```bash
+leakhound scan .                                      # this folder and what is under it
+leakhound scan config/production.env                  # one file
+leakhound scan . --git-history                        # and every version of every file in the git history
 leakhound scan . --exclude "tests/*" --exclude "*.min.js"
+leakhound scan . --format json                        # or sarif, for code scanning on GitHub
+leakhound rules                                       # the rules and their levels
 ```
 
-## Run it before every commit
+It ends with 1 when it finds anything and 0 when it does not, so a script or a pipeline can stop on it. `--exit-zero` always ends with 0.
 
-LeakHound ships a hook definition, so you can wire it into your commit checks. Add this to a `.pre-commit-config.yaml` in your repository:
+A secret that was committed and then deleted is still in the history, and `--git-history` finds it there. Revoke it: taking the line out is not enough.
+
+## What it finds
+
+Seventeen rules know the shape of a secret, and one more looks for text that is too random to be a word.
+
+| Level | Rules |
+|---|---|
+| Critical | Private keys in PEM form, AWS secret access keys |
+| High | AWS access key ids. GitHub tokens: classic, fine grained, OAuth, app and refresh. Keys of Google, Slack, Stripe, SendGrid and npm, and the `sk-` keys of language model services. A user name and password inside a URL |
+| Medium | Slack webhooks, JSON web tokens, and a random looking value in quotes given to a name such as `password`, `secret`, `token` or `api_key` |
+| Low | Any other string of 20 characters or more that looks random, which means an entropy of 4.3 bits or more per character |
+
+It skips binary files, files over 5 MB, and folders such as `.git`, `node_modules`, `venv`, `build` and `dist`.
+
+## Before every commit
+
+Add this to `.pre-commit-config.yaml`. The long number is the commit to use, so change it when you want a newer version.
 
 ```yaml
 repos:
   - repo: https://github.com/SiteQ8/LeakHound
-    rev: v0.1.0
+    rev: a2cf043fc1de3fff0f62db27e686070337a31858
     hooks:
       - id: leakhound
 ```
 
-Now every commit is scanned, and a leaked secret stops the commit before it happens.
+## In CI
 
-## Run it in CI
-
-Fail the build when a secret shows up, and publish findings to the Security tab:
+The build fails when there is a finding, and the findings show in the Security tab of the repository.
 
 ```yaml
 name: secret scan
 on: [push, pull_request]
+permissions:
+  contents: read
+  security-events: write
 jobs:
   leakhound:
     runs-on: ubuntu-latest
@@ -139,61 +110,74 @@ jobs:
       - run: pip install git+https://github.com/SiteQ8/LeakHound.git
       - run: leakhound scan . --format sarif > leakhound.sarif
       - uses: github/codeql-action/upload-sarif@v3
+        if: always()
         with:
           sarif_file: leakhound.sarif
 ```
 
-## Reducing noise
+## When a finding is not a secret
 
-Real projects have some strings that look like secrets but are safe. LeakHound gives you three ways to quiet them.
+1. End the line with a comment that holds `leakhound:allow`.
+2. List paths to skip in a `.leakhoundignore` file, one pattern to a line, in the folder you scan.
+3. Raise the bar for random text with `--entropy-threshold`, or turn that check off with `--no-entropy`.
 
-1. Add a marker comment on the line to allow it: end the line with `leakhound:allow`.
-2. Create a `.leakhoundignore` file with glob patterns, one per line, for paths to skip.
-3. Raise the entropy threshold with `--entropy-threshold`, or turn the detector off with `--no-entropy`.
+## Limits
 
-Findings are shown with a stable fingerprint, which makes it easy to track or allow a specific one over time.
+- It reads one line at a time, so a secret that is split over lines or encoded is not seen.
+- A password in a `.env` file, with no quotes around it, or in a JSON file, where the name has quotes of its own, is caught only when it is long and random.
+- It does not check whether a key still works.
+- The report shows the first four and the last two characters of a secret, which is most of a short password. Keep the report as private as the code.
+- The patterns to skip work when it walks through a folder. A file named on the command line, which is how the commit hook calls it, is always read, and so is the history.
+- A finding in the history names the file and the object in git, not the commit that brought it in.
 
-## How it works
+LeakHound reads files and sends nothing to the network. Use it only on code you own or have written permission to test.
 
-LeakHound reads each text file line by line and applies two kinds of checks. The first is a set of curated patterns for well known secret formats, which are precise and high confidence. The second is an entropy check that flags long strings that look random, which catches secrets that do not match any known shape. Binary files, common build folders, and anything you exclude are skipped. Secrets are always masked in the output, so the report itself never leaks them.
+## Work on it
 
-## Exit codes
-
-* `0` means nothing was found, or you passed `--exit-zero`.
-* `1` means at least one finding.
-
-## Project layout
-
-```
-leakhound/
-├── leakhound/
-│   ├── cli.py         # command line interface
-│   ├── scanner.py     # the scanning engine, including git history
-│   ├── rules.py       # detection rules
-│   ├── entropy.py     # Shannon entropy
-│   ├── findings.py    # the Finding type, masking, fingerprints
-│   └── report.py      # text, json, and SARIF output
-├── tests/             # unit tests
-├── examples/          # a sample file with fake secrets
-└── docs/              # the demo
+```bash
+python -m unittest discover -s tests
 ```
 
-## Roadmap
+[CONTRIBUTING.md](CONTRIBUTING.md) explains how to add a rule, [ROADMAP.md](ROADMAP.md) lists what is still missing, and [CHANGELOG.md](CHANGELOG.md) what has changed.
 
-See [ROADMAP.md](ROADMAP.md) for what is planned, including a configuration file, more providers, and a baseline mode that only reports new findings.
+<!-- about -->
+## The author and the book
 
-## Contributing
+<a href="https://cyberingulf.3li.info/"><img src="about/books-en.webp" width="360" align="right" alt="The two books standing side by side, the English textbook in front and the Arabic reference behind it"></a>
 
-Issues and pull requests are welcome. New rules, fewer false positives, and more tests are all valuable. See [CONTRIBUTING.md](CONTRIBUTING.md) to get started.
+LeakHound is by [Ali AlEnezi](https://3li.info), a senior security architect in Kuwait who leads security architecture at one of the largest financial institutions in the country and chairs cybersecurity risk committees in the financial sector in Kuwait and the Arabian Gulf.
+
+Its information is used to update his textbook, [Cybersecurity in the Gulf](https://cyberingulf.3li.info/). When a provider changes the shape of its keys the new shape goes into the rules, and the example of secrets in the applications chapter is brought up to date with it. It adds:
+
+- A secret scan before each commit and in the pipeline, with a setup the reader can copy (chapter 9, Application Security and Open Banking)
+- What leaked keys look like, and how their first letters say who issued them (chapter 9, Application Security and Open Banking)
+- A secret taken out of the file that lives on in the history, as a case of deleting without destroying (chapter 9, Application Security and Open Banking)
+
+<br clear="both">
+
+<div dir="rtl">
+
+## عن الأداة والكتاب
+
+<a href="https://gulfcyber.3li.info/"><img src="about/books-ar.webp" width="360" align="left" alt="الكتابان واقفان جنبا إلى جنب، المرجع العربي في الأمام والكتاب الإنجليزي خلفه"></a>
+
+أداة بلغة بايثون تبحث عن المفاتيح وكلمات المرور المنسية في الشيفرة وفي تاريخها على git، فتدل على الملف والسطر وتخفي أكثر السر في تقريرها.
+
+أعدها [علي العنزي](https://3li.info)، وهو مهندس وقيادي في أمن المعلومات يقود هندسة الأمن في إحدى كبرى المؤسسات المالية في الكويت، ويرأس لجانا لمخاطر الأمن السيبراني في القطاع المالي في الكويت والخليج العربي.
+
+تستخدم معلومات الأداة في تحديث كتابه [«المرجع الخليجي الشامل في الأمن السيبراني»](https://gulfcyber.3li.info/).
+
+حين يغير أحد المزودين شكل مفاتيحه يضاف الشكل الجديد إلى قواعد الأداة، ثم يعدل عليه مثال الأسرار في فصل التطبيقات.
+
+- فحص الأسرار قبل أن يدخل التعديل إلى المستودع ثم في خط التسليم، بإعداد جاهز ينسخه القارئ (الفصل 9، أمن التطبيقات والتطوير الآمن)
+- شكل المفاتيح التي تتسرب من الشيفرة، وكيف تدل حروفها الأولى على من أصدرها (الفصل 9، أمن التطبيقات والتطوير الآمن)
+- سر حذف من الملف وبقي في تاريخ المستودع، مثالا على أن الحذف ليس إتلافا (الفصل 11، أمن البيانات والخصوصية)
+
+<br clear="both">
+
+</div>
+<!-- /about -->
 
 ## License
 
-MIT. See [LICENSE](LICENSE). Free to use, change, and share.
-
-<div align="center">
-
-Built by [SiteQ8](https://github.com/SiteQ8). We build open source tools, agents, and technology.
-
-If LeakHound keeps a secret out of your history, a star is welcome.
-
-</div>
+MIT, see [LICENSE](LICENSE).

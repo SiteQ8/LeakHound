@@ -31,7 +31,7 @@ def _sort_key(f: Finding):
 def format_text(findings: List[Finding], use_color: bool = False) -> str:
     reset = _c("reset", use_color)
     if not findings:
-        return f"{_c('green', use_color)}No secrets found. You are clear.{reset}"
+        return f"{_c('green', use_color)}No secrets found.{reset}"
 
     lines: List[str] = []
     ordered = sorted(findings, key=_sort_key)

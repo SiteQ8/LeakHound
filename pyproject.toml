@@ -9,7 +9,7 @@ description = "A zero dependency scanner that catches leaked secrets before they
 readme = "README.md"
 requires-python = ">=3.9"
 license = { text = "MIT" }
-authors = [{ name = "SiteQ8" }]
+authors = [{ name = "Ali AlEnezi" }]
 keywords = [
   "security",
   "secrets",
