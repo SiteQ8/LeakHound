@@ -21,14 +21,14 @@ This is its report on the sample file that comes with it. Every secret in the fi
 $ leakhound scan examples/vulnerable_config.env
 
 examples/vulnerable_config.env
-  4:19  HIGH      AWS access key id  AKIA**************LE
-  5:23  CRITICAL  AWS secret access key  wJal************************Qr
-  6:14  HIGH      GitHub personal access token  ghp_************************yz
-  7:16  HIGH      Google API key  AIza************************aH
-  8:31  HIGH      Credentials in a url  S3cr********rd
-  9:15  MEDIUM    Hardcoded secret  8f3b************************4c
-  11:1  CRITICAL  Private key  ----************************--
-  12:1  LOW       High entropy string  MIIB************************Qu
+  4:19  HIGH      AWS access key id  AKIA****************
+  5:23  CRITICAL  AWS secret access key  wJal************************
+  6:14  HIGH      GitHub personal access token  ghp_************************
+  7:16  HIGH      Google API key  AIza************************
+  8:31  HIGH      Credentials in a url  S3cr**********
+  9:15  MEDIUM    Hardcoded secret  8f3b************************
+  11:1  CRITICAL  Private key  ----************************
+  12:1  LOW       High entropy string  MIIB************************
 
 8 finding(s) across 1 file(s): 2 critical, 4 high, 1 medium, 1 low
 ```
@@ -72,7 +72,7 @@ Seventeen rules know the shape of a secret, and one more looks for text that is 
 |---|---|
 | Critical | Private keys in PEM form, AWS secret access keys |
 | High | AWS access key ids. GitHub tokens: classic, fine grained, OAuth, app and refresh. Keys of Google, Slack, Stripe, SendGrid and npm, and the `sk-` keys of language model services. A user name and password inside a URL |
-| Medium | Slack webhooks, JSON web tokens, and a random looking value in quotes given to a name such as `password`, `secret`, `token` or `api_key` |
+| Medium | Slack webhooks, JSON web tokens, and a random looking value in quotes given to a name such as `password`, `secret`, `token` or `api_key`. In a `.env` file the quotes are not needed |
 | Low | Any other string of 20 characters or more that looks random, which means an entropy of 4.3 bits or more per character |
 
 It skips binary files, files over 5 MB, and folders such as `.git`, `node_modules`, `venv`, `build` and `dist`.
@@ -124,9 +124,9 @@ jobs:
 ## Limits
 
 - It reads one line at a time, so a secret that is split over lines or encoded is not seen.
-- A password in a `.env` file, with no quotes around it, or in a JSON file, where the name has quotes of its own, is caught only when it is long and random.
+- In YAML, and anywhere else outside a `.env` file, a password with no quotes around it is caught only when it is long and random.
 - It does not check whether a key still works.
-- The report shows the first four and the last two characters of a secret, which is most of a short password. Keep the report as private as the code.
+- The report shows the first characters of a secret, at most a third of it and never more than four. Keep the report as private as the code.
 - The patterns to skip work when it walks through a folder. A file named on the command line, which is how the commit hook calls it, is always read, and so is the history.
 - A finding in the history names the file and the object in git, not the commit that brought it in.
 

@@ -2,7 +2,8 @@ import os
 import tempfile
 import unittest
 
-from leakhound.scanner import Config, scan_paths
+from leakhound.findings import mask_secret
+from leakhound.scanner import Config, scan_paths, scan_text
 
 
 class TestScanner(unittest.TestCase):
@@ -55,6 +56,36 @@ class TestScanner(unittest.TestCase):
             self.assertTrue(masked.startswith("ghp_"))
             self.assertIn("*", masked)
             self.assertNotEqual("ghp_0123456789abcdefghijklmnopqrstuvwxyz", masked)
+
+    def test_masking_shows_a_third_at_most_and_never_more_than_four(self):
+        secret = "q8Zt4LmP2xW7vK1sB9nD3fH6jR0yC5aE"
+        for n in range(1, len(secret) + 1):
+            shown = mask_secret(secret[:n]).replace("*", "")
+            self.assertLessEqual(len(shown), min(n / 3, 4), n)
+            self.assertTrue(secret.startswith(shown))
+        self.assertEqual(mask_secret("hunter2"), "hu*****")
+
+
+class TestEnvFiles(unittest.TestCase):
+    def found(self, path, line):
+        return [(f.rule_id, f.secret) for f in scan_text(path, line, Config())]
+
+    def test_value_without_quotes(self):
+        for path in (".env", ".env.local", "deploy/production.env", ".envrc"):
+            for line in ("DB_PASSWORD=q8Zt4LmP2x", "export API_TOKEN = q8Zt4LmP2x   # rotate in March"):
+                self.assertEqual(self.found(path, line), [("generic_secret_assignment", "q8Zt4LmP2x")], (path, line))
+
+    def test_one_finding_for_a_key_with_a_rule_of_its_own(self):
+        line = "GITHUB_TOKEN=ghp_0123456789abcdefghijklmnopqrstuvwxyz"
+        self.assertEqual([rule for rule, _ in self.found(".env", line)], ["github_pat"])
+
+    def test_not_a_secret(self):
+        for line in ("DB_PASSWORD=${POSTGRES_PASSWORD}", "DB_PASSWORD=$(cat /run/secrets/db)", "API_KEY=your_api_key_here",
+                     "DB_PASSWORD=", "TOKEN_URL=https://login.example.com/oauth/token"):
+            self.assertEqual(self.found(".env", line), [], line)
+
+    def test_code_is_not_read_that_way(self):
+        self.assertEqual(self.found("settings.py", "    password=settings.DB_PASSWORD,"), [])
 
 
 if __name__ == "__main__":

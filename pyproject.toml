@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "leakhound"
-version = "0.1.0"
+version = "0.2.0"
 description = "A zero dependency scanner that catches leaked secrets before they ship."
 readme = "README.md"
 requires-python = ">=3.9"

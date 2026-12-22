@@ -33,6 +33,13 @@ class TestRules(unittest.TestCase):
         ids = rule_ids('password = "changeme"', use_entropy=True)
         self.assertNotIn("generic_secret_assignment", ids)
 
+    def test_name_in_quotes(self):
+        # In JSON the name has quotes of its own.
+        self.assertIn("generic_secret_assignment", rule_ids('{"password": "q8Zt4LmP2x"}', use_entropy=False))
+
+    def test_reference_not_flagged(self):
+        self.assertEqual(rule_ids('password = "${var.db_password}"'), set())
+
     def test_plain_prose_is_clean(self):
         line = "The quick brown fox jumps over the lazy dog."
         self.assertEqual(rule_ids(line, use_entropy=True), set())

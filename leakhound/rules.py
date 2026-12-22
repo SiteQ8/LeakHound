@@ -26,6 +26,8 @@ def _c(pattern: str) -> "re.Pattern":
     return re.compile(pattern)
 
 
+_SECRET_NAME = r"(?:password|passwd|pwd|secret|api[_-]?key|access[_-]?key|auth[_-]?token|token)"
+
 DEFAULT_RULES = [
     Rule("private_key", "Private key", "critical",
          "A PEM private key block header.",
@@ -93,9 +95,13 @@ DEFAULT_RULES = [
 
     Rule("generic_secret_assignment", "Hardcoded secret", "medium",
          "A secret looking value assigned to a sensitive variable.",
-         _c(r"(?i)(?:password|passwd|pwd|secret|api[_-]?key|access[_-]?key|auth[_-]?token|token)\s*[:=]\s*['\"]([^'\"\s]{8,})['\"]"),
+         _c(rf"(?i){_SECRET_NAME}['\"]?\s*[:=]\s*['\"]([^'\"\s]{{8,}})['\"]"),
          1, min_entropy=3.0),
 ]
+
+# The same finding in a .env file, where a value often stands without quotes.
+# A value that begins with $ points to another variable and is not a secret itself.
+ENV_ASSIGNMENT = _c(rf"(?i)^\s*(?:export\s+)?[\w.\-]*{_SECRET_NAME}\s*=\s*([^\s'\"#$][^\s'\"]{{7,}})\s*(?:#.*)?$")
 
 
 GENERIC_ENTROPY_RULE = Rule(

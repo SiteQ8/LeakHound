@@ -14,7 +14,7 @@ from typing import Iterable, List, Tuple
 
 from .entropy import shannon_entropy
 from .findings import Finding
-from .rules import DEFAULT_RULES, GENERIC_ENTROPY_RULE, Rule
+from .rules import DEFAULT_RULES, ENV_ASSIGNMENT, GENERIC_ENTROPY_RULE, Rule
 
 # Directories that are noise almost everywhere.
 DEFAULT_SKIP_DIRS = {
@@ -43,7 +43,7 @@ _TOKEN_RE = re.compile(r"[A-Za-z0-9+/=_\-]{20,}")
 _PLACEHOLDER_HINTS = (
     "example", "changeme", "change_me", "placeholder", "your_", "your-",
     "xxxxxx", "dummy", "redacted", "sample", "test1234", "password123",
-    "notreal", "fake", "<", ">", "{{", "}}", "...", "****",
+    "notreal", "fake", "<", ">", "{{", "}}", "${", "...", "****",
 )
 
 
@@ -78,8 +78,17 @@ def _extract_tokens(line: str, min_len: int):
             yield tok, m.start(), m.end()
 
 
-def scan_line(line: str, cfg: Config) -> List[Tuple[Rule, str, int]]:
-    """Return a list of (rule, secret, column) matches for one line."""
+def is_env_file(path: str) -> bool:
+    """True for .env, .env.local, production.env, .envrc and the like."""
+    name = os.path.basename(path).lower()
+    return name.endswith((".env", ".envrc")) or ".env." in name
+
+
+def scan_line(line: str, cfg: Config, env: bool = False) -> List[Tuple[Rule, str, int]]:
+    """Return a list of (rule, secret, column) matches for one line.
+
+    env says that the line comes from a .env file, where values need no quotes.
+    """
     out: List[Tuple[Rule, str, int]] = []
     claimed: List[Tuple[int, int]] = []
 
@@ -98,6 +107,15 @@ def scan_line(line: str, cfg: Config) -> List[Tuple[Rule, str, int]]:
             out.append((rule, secret, start))
             claimed.append((start, end))
 
+    if env:
+        m = ENV_ASSIGNMENT.match(line)
+        rule = next((r for r in cfg.rules if r.id == "generic_secret_assignment"), None)
+        if m and rule and not _overlaps(*m.span(1), claimed):
+            secret = m.group(1)
+            if shannon_entropy(secret) >= rule.min_entropy and not is_placeholder(secret):
+                out.append((rule, secret, m.start(1)))
+                claimed.append(m.span(1))
+
     if cfg.use_entropy:
         for tok, s, e in _extract_tokens(line, cfg.min_token_len):
             if _overlaps(s, e, claimed):
@@ -111,10 +129,11 @@ def scan_line(line: str, cfg: Config) -> List[Tuple[Rule, str, int]]:
 
 def scan_text(path: str, text: str, cfg: Config, source: str = "worktree", blob: str = "") -> List[Finding]:
     findings: List[Finding] = []
+    env = is_env_file(path)
     for lineno, line in enumerate(text.splitlines(), start=1):
         if any(marker in line for marker in ALLOW_MARKERS):
             continue
-        for rule, secret, col in scan_line(line, cfg):
+        for rule, secret, col in scan_line(line, cfg, env):
             findings.append(Finding(
                 rule_id=rule.id, rule_name=rule.name, severity=rule.severity,
                 path=path, line=lineno, column=col + 1, secret=secret,

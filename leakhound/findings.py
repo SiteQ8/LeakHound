@@ -6,13 +6,16 @@ from dataclasses import dataclass
 
 
 def mask_secret(secret: str) -> str:
-    """Return a redacted view that keeps a short prefix and suffix only."""
+    """Return a redacted view that keeps the first characters only.
+
+    At most a third of the secret is shown and never more than four characters,
+    which is enough to tell who issued a key. Up to six characters, nothing is shown.
+    """
     n = len(secret)
     if n <= 6:
         return "*" * max(n, 3)
-    front, back = 4, 2
-    stars = min(n - front - back, 24)
-    return secret[:front] + "*" * stars + secret[-back:]
+    shown = min(n // 3, 4)
+    return secret[:shown] + "*" * min(n - shown, 24)
 
 
 def fingerprint(rule_id: str, secret: str) -> str:
