@@ -53,7 +53,9 @@ def format_text(findings: List[Finding], use_color: bool = False) -> str:
     parts = [f"{counts[s]} {s}" for s in ("critical", "high", "medium", "low") if counts.get(s)]
     summary = ", ".join(parts) if parts else "0"
     lines.append("")
-    lines.append(f"{_c('bold', use_color)}{len(findings)} finding(s){reset} across {files} file(s): {summary}")
+    found = "1 finding" if len(findings) == 1 else f"{len(findings)} findings"
+    where = "1 file" if files == 1 else f"{files} files"
+    lines.append(f"{_c('bold', use_color)}{found}{reset} in {where}: {summary}")
     return "\n".join(lines).lstrip("\n")
 
 

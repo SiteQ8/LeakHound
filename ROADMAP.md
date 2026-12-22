@@ -8,11 +8,11 @@ and pull requests that move any of it forward are welcome.
 * A configuration file, so rules, excludes, and thresholds can live in the repo.
 * A baseline mode that records current findings and then reports only new ones.
 * More provider rules: Azure, GCP service accounts, Twilio, Datadog, and others.
-* Verified mode that checks whether a found key is still live, opt in only.
+* Verified mode that checks whether a found key is still live, only when you ask for it.
 
 ## Later
 
-* Per rule allow lists by fingerprint.
+* Allow lists for each rule, by fingerprint.
 * Richer git history reporting that names the commit that introduced a secret.
 * A summary that groups findings by rule and by author.
 * Optional parallel scanning for very large repositories.

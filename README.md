@@ -21,16 +21,16 @@ This is its report on the sample file that comes with it. Every secret in the fi
 $ leakhound scan examples/vulnerable_config.env
 
 examples/vulnerable_config.env
-  4:19  HIGH      AWS access key id  AKIA****************
+  4:19  HIGH      AWS access key ID  AKIA****************
   5:23  CRITICAL  AWS secret access key  wJal************************
   6:14  HIGH      GitHub personal access token  ghp_************************
   7:16  HIGH      Google API key  AIza************************
-  8:31  HIGH      Credentials in a url  S3cr**********
+  8:31  HIGH      Credentials in a URL  S3cr**********
   9:15  MEDIUM    Hardcoded secret  8f3b************************
   11:1  CRITICAL  Private key  ----************************
   12:1  LOW       High entropy string  MIIB************************
 
-8 finding(s) across 1 file(s): 2 critical, 4 high, 1 medium, 1 low
+8 findings in 1 file: 2 critical, 4 high, 1 medium, 1 low
 ```
 
 ## Install
@@ -71,8 +71,8 @@ Seventeen rules know the shape of a secret, and one more looks for text that is 
 | Level | Rules |
 |---|---|
 | Critical | Private keys in PEM form, AWS secret access keys |
-| High | AWS access key ids. GitHub tokens: classic, fine grained, OAuth, app and refresh. Keys of Google, Slack, Stripe, SendGrid and npm, and the `sk-` keys of language model services. A user name and password inside a URL |
-| Medium | Slack webhooks, JSON web tokens, and a random looking value in quotes given to a name such as `password`, `secret`, `token` or `api_key`. In a `.env` file the quotes are not needed |
+| High | AWS access key IDs. GitHub tokens: classic, fine-grained, OAuth, app and refresh. Keys of Google, Slack, Stripe, SendGrid and npm, and the `sk-` keys of language model services. A user name and password inside a URL |
+| Medium | Slack webhooks, JSON web tokens, and a random-looking value in quotes given to a name such as `password`, `secret`, `token` or `api_key`. In a `.env` file the quotes are not needed |
 | Low | Any other string of 20 characters or more that looks random, which means an entropy of 4.3 bits or more per character |
 
 It skips binary files, files over 5 MB, and folders such as `.git`, `node_modules`, `venv`, `build` and `dist`.

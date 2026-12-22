@@ -29,7 +29,7 @@ def _build_parser() -> argparse.ArgumentParser:
     scan.add_argument("--no-entropy", action="store_true",
                       help="Turn off the high entropy detector and use only the named rules.")
     scan.add_argument("--entropy-threshold", type=float, default=4.3,
-                      help="Bits per character required to flag a random looking string.")
+                      help="Bits per character required to flag a random-looking string.")
     scan.add_argument("--min-length", type=int, default=20,
                       help="Shortest token length the entropy detector will consider.")
     scan.add_argument("--exclude", action="append", default=[], metavar="GLOB",
@@ -38,7 +38,7 @@ def _build_parser() -> argparse.ArgumentParser:
                       help="Always exit 0, even when findings exist.")
     scan.add_argument("--no-color", action="store_true", help="Disable colored output.")
 
-    rules = sub.add_parser("rules", help="List the built in detection rules.")
+    rules = sub.add_parser("rules", help="List the built-in detection rules.")
     rules.add_argument("--json", action="store_true", help="Print the rules as json.")
 
     sub.add_parser("version", help="Print the version.")

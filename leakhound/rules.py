@@ -30,23 +30,23 @@ _SECRET_NAME = r"(?:password|passwd|pwd|secret|api[_-]?key|access[_-]?key|auth[_
 
 DEFAULT_RULES = [
     Rule("private_key", "Private key", "critical",
-         "A PEM private key block header.",
+         "The first line of a private key in PEM form.",
          _c(r"-----BEGIN (?:RSA |EC |DSA |OPENSSH |PGP )?PRIVATE KEY-----")),
 
-    Rule("aws_access_key_id", "AWS access key id", "high",
-         "An AWS access key id.",
+    Rule("aws_access_key_id", "AWS access key ID", "high",
+         "An AWS access key ID.",
          _c(r"\b((?:AKIA|ASIA|AGPA|AIDA|AROA|AIPA|ANPA|ANVA|A3T[A-Z0-9])[A-Z0-9]{16})\b"), 1),
 
     Rule("aws_secret_access_key", "AWS secret access key", "critical",
-         "An AWS secret access key assigned to a known variable.",
+         "An AWS secret access key under its usual name.",
          _c(r"(?i)aws_secret_access_key['\"]?\s*[:=]\s*['\"]?([A-Za-z0-9/+=]{40})"), 1),
 
     Rule("github_pat", "GitHub personal access token", "high",
          "A classic GitHub personal access token.",
          _c(r"\bghp_[0-9A-Za-z]{36}\b")),
 
-    Rule("github_fine_grained", "GitHub fine grained token", "high",
-         "A fine grained GitHub token.",
+    Rule("github_fine_grained", "GitHub fine-grained token", "high",
+         "A fine-grained GitHub token.",
          _c(r"\bgithub_pat_[0-9A-Za-z_]{82}\b")),
 
     Rule("github_oauth", "GitHub OAuth token", "high",
@@ -66,7 +66,7 @@ DEFAULT_RULES = [
          _c(r"\bxox[baprs]-[0-9A-Za-z\-]{10,48}\b")),
 
     Rule("slack_webhook", "Slack webhook", "medium",
-         "A Slack incoming webhook url.",
+         "A Slack incoming webhook URL.",
          _c(r"https://hooks\.slack\.com/services/T[0-9A-Za-z]+/B[0-9A-Za-z]+/[0-9A-Za-z]+")),
 
     Rule("stripe_secret_key", "Stripe secret key", "high",
@@ -89,12 +89,12 @@ DEFAULT_RULES = [
          "A JSON web token.",
          _c(r"\beyJ[A-Za-z0-9_\-]{6,}\.eyJ[A-Za-z0-9_\-]{6,}\.[A-Za-z0-9_\-]{6,}\b")),
 
-    Rule("basic_auth_url", "Credentials in a url", "high",
-         "A username and password embedded in a url.",
+    Rule("basic_auth_url", "Credentials in a URL", "high",
+         "A user name and password inside a URL.",
          _c(r"[a-zA-Z][a-zA-Z0-9+.\-]*://[^/\s:@]+:([^/\s:@]{3,})@"), 1),
 
     Rule("generic_secret_assignment", "Hardcoded secret", "medium",
-         "A secret looking value assigned to a sensitive variable.",
+         "A random-looking value given to a name such as password or token.",
          _c(rf"(?i){_SECRET_NAME}['\"]?\s*[:=]\s*['\"]([^'\"\s]{{8,}})['\"]"),
          1, min_entropy=3.0),
 ]
@@ -106,7 +106,7 @@ ENV_ASSIGNMENT = _c(rf"(?i)^\s*(?:export\s+)?[\w.\-]*{_SECRET_NAME}\s*=\s*([^\s'
 
 GENERIC_ENTROPY_RULE = Rule(
     "high_entropy_string", "High entropy string", "low",
-    "A long random looking string that may be a secret.",
+    "A long random-looking string that may be a secret.",
     _c(r"[A-Za-z0-9+/=_\-]{20,}"), 0, min_entropy=4.3)
 
 

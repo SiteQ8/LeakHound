@@ -1,7 +1,7 @@
 # Contributing to LeakHound
 
-Thanks for helping. LeakHound aims to stay small, fast, and dependency free, so
-contributions that keep it that way are the most welcome.
+Thanks for helping. LeakHound aims to stay small, fast, and free of
+dependencies, so contributions that keep it that way are the most welcome.
 
 ## Getting set up
 
@@ -26,7 +26,7 @@ library.
 Rules live in `leakhound/rules.py`. Each rule needs an id, a name, a severity,
 a short description, and a compiled pattern. If your pattern captures the secret
 in a group, set the group number. If the rule is heuristic rather than a precise
-format, set a `min_entropy` so that only random looking matches are reported.
+format, set a `min_entropy` so that only random-looking matches are reported.
 
 Please add a test in `tests/test_rules.py` that shows the rule catching a fake
 secret, and, where it helps, a case that shows a safe value is not flagged. Use
