@@ -1,19 +1,18 @@
-<!-- logo -->
-<p align="center">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="about/logo-dark.svg">
-    <img src="about/logo.svg" height="84" alt="LeakHound">
-  </picture>
-</p>
-<!-- /logo -->
+# <img src="about/mark.svg" width="36" height="36" alt="" align="center"> LeakHound
 
-# LeakHound
+<!-- film -->
+![Ten seconds of LeakHound: a clean folder, then two keys in its history](about/flow.gif)
+
+You deleted the key from the file. This finds it in the git history.
+
+**[How it works](https://github.3li.info/leakhound/)** | [بالعربية](#بالعربية)
+<!-- /film -->
 
 LeakHound looks for secrets left behind in code, in configuration files and in the history of a git repository: API keys, cloud keys, private keys and passwords. It gives the file, the line and the column of each one, and hides most of the secret in its report. It is plain Python with no dependencies, so the same command runs on a laptop, before a commit and in CI.
 
 [![Tests](https://github.com/SiteQ8/LeakHound/actions/workflows/ci.yml/badge.svg)](https://github.com/SiteQ8/LeakHound/actions/workflows/ci.yml)
-![Python 3.9 or later](https://img.shields.io/badge/python-3.9%2B-7b2d14?style=flat-square)
-[![MIT licence](https://img.shields.io/badge/licence-MIT-7b2d14?style=flat-square)](LICENSE)
+![Python 3.9 or later](https://img.shields.io/badge/python-3.9%2B-161a19?style=flat-square)
+[![MIT licence](https://img.shields.io/badge/licence-MIT-161a19?style=flat-square)](LICENSE)
 
 This is its report on the sample file that comes with it. Every secret in the file is fake.
 
@@ -141,37 +140,31 @@ python -m unittest discover -s tests
 [CONTRIBUTING.md](CONTRIBUTING.md) explains how to add a rule, [ROADMAP.md](ROADMAP.md) lists what is still missing, and [CHANGELOG.md](CHANGELOG.md) what has changed.
 
 <!-- about -->
-## The author and the book
+## In my textbook
 
-<a href="https://cyberingulf.3li.info/"><img src="about/books-en.webp" width="360" align="right" alt="The two books standing side by side, the English textbook in front and the Arabic reference behind it"></a>
+<a href="https://cyberingulf.3li.info/"><img src="about/books-en.webp" width="280" align="right" alt="The two books standing side by side, the English textbook in front and the Arabic reference behind it"></a>
 
-LeakHound is by [Ali AlEnezi](https://3li.info), a senior security architect in Kuwait who leads security architecture at one of the largest financial institutions in the country and chairs cybersecurity risk committees in the financial sector in Kuwait and the Arabian Gulf.
+The applications chapter of my textbook, [Cybersecurity in the Gulf](https://cyberingulf.3li.info/), uses these rules for its example of keys left in code. When a provider changes the shape of its keys, the rules change first and the example after them.
 
-Its information is used to update his textbook, [Cybersecurity in the Gulf](https://cyberingulf.3li.info/). The rules follow the providers when they change the shape of their keys, and the example of secrets in the applications chapter follows the rules. It adds:
-
-- A secret scan before each commit and in the pipeline, with a setup the reader can copy (chapter 9, Application Security and Open Banking)
-- What leaked keys look like, and how their first letters say who issued them (chapter 9, Application Security and Open Banking)
-- A secret taken out of the file that lives on in the history, as a case of deleting without destroying (chapter 9, Application Security and Open Banking)
+LeakHound is the work of [Ali AlEnezi](https://3li.info), a senior security architect in Kuwait. [My other tools](https://github.3li.info/)
 
 <br clear="both">
 
 <div dir="rtl">
 
-## عن الأداة والكتاب
+## بالعربية
 
-<a href="https://gulfcyber.3li.info/"><img src="about/books-ar.webp" width="360" align="left" alt="الكتابان واقفان جنبا إلى جنب، المرجع العربي في الأمام والكتاب الإنجليزي خلفه"></a>
+<!-- film-ar -->
+حذفت المفتاح من الملف، فهل بقي في تاريخ git؟ هذا الأمر يجده.
 
-أداة بلغة بايثون تبحث عن المفاتيح وكلمات المرور المنسية في الشيفرة وفي تاريخها على git، فتدل على الملف والسطر وتخفي أكثر السر في تقريرها.
+**[شرحها](https://github.3li.info/leakhound/ar/)**
+<!-- /film-ar -->
 
-الأداة من إعداد [علي العنزي](https://3li.info)، وهو مهندس وقيادي في أمن المعلومات يقود هندسة الأمن في إحدى كبرى المؤسسات المالية في الكويت، ويرأس لجانا لمخاطر الأمن السيبراني في القطاع المالي في الكويت والخليج العربي.
+<a href="https://gulfcyber.3li.info/"><img src="about/books-ar.webp" width="280" align="left" alt="الكتابان واقفان جنبا إلى جنب، المرجع العربي في الأمام والكتاب الإنجليزي خلفه"></a>
 
-تستخدم معلومات الأداة في تحديث كتابه [«المرجع الخليجي الشامل في الأمن السيبراني»](https://gulfcyber.3li.info/).
+في فصل أمن التطبيقات من كتابي [«المرجع الخليجي الشامل في الأمن السيبراني»](https://gulfcyber.3li.info/) مثال عن المفاتيح المنسية في الشيفرة مأخوذ من هذه القواعد، فإذا غير مزود شكل مفاتيحه تغيرت القواعد أولا ثم المثال.
 
-قواعد الأداة تتبع المزودين حين يغيرون شكل مفاتيحهم، ومثال الأسرار في فصل التطبيقات يتبع القواعد.
-
-- فحص الأسرار قبل أن يدخل التعديل إلى المستودع ثم في خط التسليم، بإعداد جاهز ينسخه القارئ (الفصل 9، أمن التطبيقات والتطوير الآمن)
-- شكل المفاتيح التي تتسرب من الشيفرة، وكيف تدل حروفها الأولى على من أصدرها (الفصل 9، أمن التطبيقات والتطوير الآمن)
-- سر حذف من الملف وبقي في تاريخ المستودع، مثالا على أن الحذف ليس إتلافا (الفصل 11، أمن البيانات والخصوصية)
+&rlm;LeakHound من عمل [علي العنزي](https://3li.info)، وهو مهندس وقيادي في أمن المعلومات في الكويت، و[هذه بقية أدواتي](https://github.3li.info/ar/).
 
 <br clear="both">
 
